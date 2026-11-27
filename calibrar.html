@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B3D7A">
+  <title>Calibrar pontos – RA Markerless Anchieta</title>
+  <link rel="icon" href="assets/icone.png">
+  <link rel="stylesheet" href="libs/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/estilo.css">
+  <script src="libs/leaflet/leaflet.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/geo.js"></script>
+</head>
+<body class="pagina-calibrar">
+  <header class="topo-marca">
+    <div class="rotulo"><a href="index.html" style="color:#fff;text-decoration:none">‹ Menu</a> · Ferramenta de calibração</div>
+    <h1>Calibrar coordenadas dos prédios</h1>
+    <p>Posicione cada prédio tocando no mapa de satélite, arrastando o pino ou usando o GPS do celular em frente ao prédio.</p>
+  </header>
+
+  <main class="conteudo">
+    <div id="mapa" aria-label="Mapa de satélite do campus"></div>
+
+    <section class="painel">
+      <h2>1. Escolha o prédio</h2>
+      <div class="seletor-pontos" id="seletor"></div>
+
+      <div class="grade-campos">
+        <label>Latitude<input id="campoLat" type="number" step="0.000001" inputmode="decimal"></label>
+        <label>Longitude<input id="campoLon" type="number" step="0.000001" inputmode="decimal"></label>
+      </div>
+      <label class="linha"><input type="checkbox" id="campoAtivo"> Mostrar este ponto no app (ativo)</label>
+
+      <h2>2. Defina a posição</h2>
+      <div class="acoes">
+        <button class="btn btn-azul" id="btnMapa">🗺️ Tocar no mapa para posicionar</button>
+        <button class="btn btn-secundario" id="btnGps">📍 Usar minha posição atual (média do GPS)</button>
+      </div>
+      <p class="progresso-gps" id="progressoGps"></p>
+      <p class="nota">Dica: no mapa, toque no <b>centro do telhado</b> do prédio. Com GPS, fique ao ar livre, junto à fachada, e aguarde a média de 8 leituras.</p>
+    </section>
+
+    <section class="painel">
+      <h2>3. Confira as distâncias (mínimo <span id="minimo">50</span> m entre pontos)</h2>
+      <table class="distancias">
+        <thead><tr><th>Ponto A</th><th>Ponto B</th><th style="text-align:right">Distância</th></tr></thead>
+        <tbody id="tabelaDistancias"></tbody>
+      </table>
+    </section>
+
+    <section class="painel">
+      <h2>4. Salve no projeto</h2>
+      <p class="nota" style="margin-top:0">As alterações já ficam salvas <b>neste aparelho</b> (o app de RA usa a calibração automaticamente). Para que funcionem em <b>qualquer</b> celular, exporte o arquivo e substitua <code>js/config.js</code> no repositório.</p>
+      <div class="acoes">
+        <button class="btn btn-primario" id="btnExportar">💾 Exportar config.js</button>
+        <a class="btn btn-azul" href="ar.html?sim=campus">🧪 Testar na RA (simulação)</a>
+        <button class="btn btn-secundario" id="btnRestaurar">↺ Descartar calibração deste aparelho</button>
+      </div>
+      <div id="areaExportar" class="oculto" style="margin-top:12px">
+        <textarea class="exportar" id="textoExportar" readonly></textarea>
+        <div class="acoes" style="margin-top:8px">
+          <button class="btn btn-secundario" id="btnCopiar">📋 Copiar texto</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/calibrar.js"></script>
+</body>
+</html>

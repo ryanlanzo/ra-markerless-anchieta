@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0B3D7A">
+  <title>RA Markerless – Campus Anchieta</title>
+  <link rel="icon" href="assets/icone.png">
+  <link rel="stylesheet" href="css/estilo.css">
+
+  <!-- Bibliotecas (cópias locais): A-Frame 1.3.0 + AR.js 3.4.5 (RA por localização / markerless) -->
+  <script src="libs/aframe-v1.3.0.min.js"></script>
+  <script src="libs/ar-threex-location-only.js"></script>
+  <script src="libs/aframe-ar.js"></script>
+
+  <!-- Código do projeto -->
+  <script src="js/config.js"></script>
+  <script src="js/geo.js"></script>
+  <script src="js/componentes.js"></script>
+</head>
+<body class="pagina-ra">
+
+  <!--
+    Cena de Realidade Aumentada (markerless / location-based):
+      - arjs (videoTexture)        → mostra a câmera traseira do celular como fundo;
+      - gps-new-camera             → posiciona a câmera virtual a partir do GPS e
+                                     orienta pela bússola/giroscópio do aparelho;
+      - entidades dos prédios      → criadas por js/app-ra.js a partir de js/config.js
+                                     (gps-new-entity-place + marcador-predio).
+  -->
+  <a-scene id="cena"
+           vr-mode-ui="enabled: false"
+           loading-screen="enabled: false"
+           arjs="sourceType: webcam; videoTexture: true; debugUIEnabled: false"
+           renderer="antialias: true; alpha: true; sortObjects: true"
+           cursor="rayOrigin: mouse; fuse: false"
+           raycaster="objects: .clicavel; far: 20000">
+    <a-camera id="camera"
+              gps-new-camera="gpsMinDistance: 2; positionMinAccuracy: 60"
+              wasd-controls-enabled="false"
+              far="20000"></a-camera>
+  </a-scene>
+
+  <!-- ===== Interface sobreposta (HUD) ===== -->
+  <header class="hud-topo">
+    <a class="btn-redondo" href="index.html" aria-label="Voltar ao menu">‹</a>
+    <div class="pilula" id="statusGps"><span class="led"></span><span id="textoGps">Aguardando GPS…</span></div>
+    <div class="pilula pilula-rumo" id="rumo">—</div>
+  </header>
+
+  <canvas id="radar" width="260" height="260" aria-label="Radar com a direção dos prédios"></canvas>
+
+  <div id="avisos" class="avisos"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <section id="cartao" class="cartao oculto" aria-live="polite">
+    <div class="cartao-faixa" id="cartaoFaixa"></div>
+    <h2 id="cartaoNome">—</h2>
+    <p id="cartaoDescricao"></p>
+    <dl>
+      <div><dt>Distância</dt><dd id="cartaoDistancia">—</dd></div>
+      <div><dt>Direção</dt><dd id="cartaoDirecao">—</dd></div>
+      <div><dt>Coordenadas</dt><dd id="cartaoCoord">—</dd></div>
+    </dl>
+    <button class="btn btn-secundario" id="cartaoFechar">Fechar</button>
+  </section>
+
+  <div id="controleSim" class="controle-sim oculto" aria-label="Controles do modo simulação">
+    <button data-mover="frente" aria-label="Andar para frente">▲</button>
+    <button data-mover="esquerda" aria-label="Andar para a esquerda">◀</button>
+    <button data-mover="tras" aria-label="Andar para trás">▼</button>
+    <button data-mover="direita" aria-label="Andar para a direita">▶</button>
+  </div>
+
+  <nav id="lista" class="lista-pontos" aria-label="Prédios mapeados"></nav>
+
+  <script src="js/app-ra.js"></script>
+</body>
+</html>

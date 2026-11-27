@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B3D7A">
+  <title>RA Markerless – Campus Anchieta</title>
+  <meta name="description" content="App de Realidade Aumentada markerless (por GPS) que mostra a localização dos prédios do campus com um marcador e o nome do prédio.">
+  <link rel="icon" href="assets/icone.png">
+  <link rel="apple-touch-icon" href="assets/icone.png">
+  <link rel="stylesheet" href="css/estilo.css">
+  <script src="js/config.js"></script>
+  <script src="js/geo.js"></script>
+</head>
+<body class="pagina-menu">
+  <header class="topo-marca">
+    <div class="rotulo" id="atividade">Atividade 03 · Realidade Aumentada Markerless</div>
+    <h1 id="titulo">RA Markerless – Campus Anchieta</h1>
+    <p>Aponte o celular para o campus e veja um marcador sobre cada prédio, com o nome logo acima e a distância até você.</p>
+  </header>
+
+  <main class="conteudo">
+    <section class="painel">
+      <h2>Começar</h2>
+      <div class="acoes">
+        <a class="btn btn-primario" href="ar.html"><span>📷 Iniciar Realidade Aumentada</span></a>
+        <a class="btn btn-azul" href="ar.html?sim=campus"><span>🧪 Modo simulação <small>(testar fora do campus)</small></span></a>
+        <a class="btn btn-secundario" href="calibrar.html"><span>🗺️ Calibrar coordenadas dos prédios</span></a>
+        <a class="btn btn-secundario" href="docs/documentacao.html"><span>📄 Documentação do projeto</span></a>
+      </div>
+      <p class="nota" style="margin:12px 0 0">Ao iniciar, permita o acesso à <b>câmera</b>, à <b>localização</b> e aos <b>sensores de movimento</b>. Use ao ar livre para melhor precisão do GPS.</p>
+    </section>
+
+    <section class="painel">
+      <h2>Pontos mapeados</h2>
+      <ul class="lista-simples" id="listaPontos"></ul>
+      <p class="nota" id="notaCalibracao" style="margin:10px 0 0"></p>
+    </section>
+
+    <section class="painel">
+      <h2>Verificação do aparelho</h2>
+      <ul class="lista-simples verificacoes" id="verificacoes"></ul>
+    </section>
+
+    <section class="painel">
+      <h2>Como usar</h2>
+      <ol class="nota" style="margin:0;padding-left:20px">
+        <li>Vá até o campus e fique a pelo menos 50 m dos prédios.</li>
+        <li>Toque em <b>Iniciar Realidade Aumentada</b> e permita câmera, GPS e sensores.</li>
+        <li>Gire o corpo devagar: cada prédio aparece com o <b>pino vermelho</b> e o <b>nome acima</b>.</li>
+        <li>O radar (canto superior direito) e a lista inferior mostram direção e distância. Toque num prédio para ver detalhes.</li>
+      </ol>
+    </section>
+
+    <section class="painel">
+      <h2>Equipe</h2>
+      <p class="nota" id="equipe" style="margin:0"></p>
+    </section>
+
+    <p class="rodape" id="rodape"></p>
+  </main>
+
+  <script>
+    (function () {
+      var cfg = window.RA_CONFIG, prj = cfg.projeto;
+      document.getElementById('titulo').textContent = prj.titulo;
+      document.getElementById('atividade').textContent = prj.atividade;
+
+      var pontos = Geo.todosPontos();
+      document.getElementById('listaPontos').innerHTML = pontos.map(function (p) {
+        return '<li style="' + (p.ativo ? '' : 'opacity:.45') + '">' +
+          '<span class="bolinha" style="background:' + p.cor + '"></span>' +
+          '<span><b>' + p.nome + '</b>' + (p.ativo ? '' : ' <small>(desativado)</small>') + '</span>' +
+          '<span class="dir">' + Geo.formatarCoord(p.latitude) + ', ' + Geo.formatarCoord(p.longitude) + '</span></li>';
+      }).join('');
+
+      var calibrado = cfg.coordenadasCalibradas || Geo.temCalibracaoLocal();
+      document.getElementById('notaCalibracao').innerHTML = calibrado
+        ? '<span class="selo verde">Coordenadas calibradas</span> ' + (Geo.temCalibracaoLocal() ? '(calibração salva neste aparelho)' : '(definidas em js/config.js)')
+        : '<span class="selo">Coordenadas aproximadas</span> Calibre os prédios antes de usar no campus.';
+
+      var ativos = pontos.filter(function (p) { return p.ativo; });
+      var proximos = Geo.paresProximos(ativos, cfg.regras.distanciaMinimaEntrePontos);
+
+      function checar(nome, ok, dica) {
+        return '<li><span>' + nome + '</span><span class="dir ' + (ok ? 'ok' : 'falha') + '">' +
+          (ok ? '✔ ok' : '✖ ' + dica) + '</span></li>';
+      }
+      var webgl = false;
+      try { var c = document.createElement('canvas'); webgl = !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) {}
+      document.getElementById('verificacoes').innerHTML = [
+        checar('Página segura (HTTPS)', window.isSecureContext, 'abra por https'),
+        checar('Câmera (getUserMedia)', !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia), 'não suportado'),
+        checar('GPS (Geolocation API)', 'geolocation' in navigator, 'não suportado'),
+        checar('Bússola / giroscópio', 'DeviceOrientationEvent' in window, 'não suportado'),
+        checar('Gráficos 3D (WebGL)', webgl, 'não suportado'),
+        checar('Pontos a ≥ ' + cfg.regras.distanciaMinimaEntrePontos + ' m entre si', proximos.length === 0,
+               proximos.length + ' par(es) muito próximos')
+      ].join('');
+
+      document.getElementById('equipe').innerHTML =
+        '<b>' + prj.grupo + '</b><br>' + prj.integrantes.join('<br>');
+      document.getElementById('rodape').textContent =
+        prj.instituicao + ' · ' + prj.professor + ' · ' + cfg.campus.nome;
+    })();
+  </script>
+</body>
+</html>

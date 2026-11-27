@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentação – RA Markerless Campus Anchieta</title>
+<!--
+  Documento do projeto (Atividade 03). Para gerar o PDF: abra este arquivo no
+  Google Chrome → Ctrl+P → Destino "Salvar como PDF" → Margens "Padrão" →
+  desmarque "Cabeçalhos e rodapés" e marque "Gráficos de plano de fundo".
+  Os dados do grupo e as coordenadas vêm automaticamente de ../js/config.js.
+-->
+<script src="../js/config.js"></script>
+<script src="../js/geo.js"></script>
+<style>
+  @page { size: A4; margin: 18mm 17mm 20mm 17mm;
+    @bottom-right { content: counter(page); font: 9pt "Inter", Arial, sans-serif; color: #64748B; }
+    @bottom-left { content: "RA Markerless – Campus Anchieta · Atividade 03"; font: 9pt "Inter", Arial, sans-serif; color: #94A3B8; }
+  }
+  @page :first { margin: 0; @bottom-right { content: none; } @bottom-left { content: none; } }
+  :root { --azul:#0B3D7A; --azul2:#1565C0; --amarelo:#F9C21A; --verm:#E53935; --texto:#1E293B; --cinza:#64748B; --linha:#E2E8F0; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font: 10.8pt/1.55 "Inter", "Segoe UI", Roboto, Arial, sans-serif; color: var(--texto); }
+  .tela-apenas { background:#FFF7DB; border-bottom:1px solid #F3D98B; padding:10px 16px; font-size:13px; }
+  @media print { .tela-apenas { display:none; } }
+  @media screen { body { background:#E5E7EB; } main { max-width: 210mm; margin: 16px auto; background:#fff; padding: 18mm 17mm; box-shadow: 0 4px 20px rgba(0,0,0,.12);} .capa{margin:-18mm -17mm 18mm;} }
+
+  /* ---------- Capa ---------- */
+  .capa { height: 297mm; position: relative; overflow: hidden; color: #fff;
+          background: linear-gradient(160deg, #0B3D7A 0%, #0E4F9C 58%, #0B3D7A 100%); break-after: page; }
+  .capa::before { content:""; position:absolute; right:-60mm; bottom:-60mm; width:150mm; height:150mm; border-radius:50%; background:var(--amarelo); }
+  .capa::after { content:""; position:absolute; left:0; right:0; top:0; height:8mm; background:var(--amarelo); }
+  .capa-conteudo { position:absolute; left:20mm; right:20mm; top:30mm; z-index:1; }
+  .capa .marca { font-weight:800; letter-spacing:.18em; text-transform:uppercase; font-size:11pt; opacity:.85; }
+  .capa .inst { margin-top:2mm; font-size:11pt; opacity:.85; }
+  .capa h1 { font-size:30pt; line-height:1.1; margin:34mm 0 4mm; font-weight:800; }
+  .capa .sub { font-size:14pt; opacity:.92; max-width:112mm; }
+  .capa .pino { position:absolute; right:26mm; top:70mm; width:46mm; z-index:1; }
+  .capa .bloco-grupo { position:absolute; left:20mm; bottom:26mm; z-index:1; max-width:115mm; font-size:11pt; }
+  .capa .bloco-grupo b { display:block; font-size:13pt; margin-bottom:1mm; }
+  .capa .bloco-grupo .lista { opacity:.95; }
+  .capa .bloco-grupo .meta { margin-top:5mm; opacity:.8; font-size:10pt; }
+
+  /* ---------- Texto ---------- */
+  h2 { font-size:17pt; color:var(--azul); margin:0 0 3mm; padding-bottom:2mm; border-bottom:2.5px solid var(--amarelo); break-after: avoid; }
+  h2 .n { color:var(--amarelo); margin-right:2mm; }
+  h3 { font-size:12.5pt; color:var(--azul); margin:6mm 0 2mm; break-after: avoid; }
+  section.cap { margin-top: 10mm; }
+  section.cap.nova { break-before: page; margin-top: 0; }
+  p { margin: 0 0 3mm; text-align: justify; hyphens: auto; }
+  ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+  li { margin-bottom: 1mm; }
+  code { font: 9.2pt ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace; background:#F1F5F9; padding:0 1.2mm; border-radius:1mm; }
+  pre { font: 8.6pt/1.45 ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace; background:#0F172A; color:#E2E8F0;
+        padding:3.5mm 4mm; border-radius:2.5mm; margin:0 0 4mm; white-space:pre-wrap; break-inside: avoid; }
+  pre .c { color:#94A3B8; } pre .k { color:#F9C21A; } pre .s { color:#86EFAC; }
+  table { width:100%; border-collapse:collapse; margin:0 0 4mm; font-size:9.6pt; break-inside: auto; }
+  th { background:var(--azul); color:#fff; text-align:left; font-weight:700; padding:2mm 2.5mm; }
+  td { padding:1.8mm 2.5mm; border-bottom:1px solid var(--linha); vertical-align:top; }
+  tr { break-inside: avoid; }
+  tbody tr:nth-child(even) td { background:#F8FAFC; }
+  td.num, th.num { text-align:right; font-variant-numeric: tabular-nums; }
+  .ok { color:#15803D; font-weight:700; } .alerta { color:var(--verm); font-weight:700; }
+  .caixa { border-left:4px solid var(--amarelo); background:#FFFBEB; padding:3mm 4mm; border-radius:0 2mm 2mm 0; margin:0 0 4mm; break-inside: avoid; }
+  .caixa.azul { border-color:var(--azul2); background:#EFF6FF; }
+  .caixa p:last-child { margin-bottom:0; }
+  .formula { text-align:center; font: 11pt "Cambria Math", "STIX Two Math", "Times New Roman", serif; margin: 2mm 0 4mm; }
+  figure { margin:0 0 5mm; break-inside: avoid; }
+  figcaption { font-size:9pt; color:var(--cinza); text-align:center; margin-top:2mm; }
+  .fotos { display:flex; gap:5mm; justify-content:center; align-items:flex-start; }
+  .fotos figure { flex: 0 0 52mm; width:52mm; margin:0; }
+  .fotos.largas figure { flex-basis: 80mm; width:80mm; }
+  .fotos img { width:52mm; border-radius:3mm; border:1px solid var(--linha); display:block; }
+  .fotos.largas img { width:80mm; }
+  .sumario { list-style:none; padding:0; columns: 1; }
+  .sumario li { display:flex; gap:3mm; padding:2.2mm 0; border-bottom:1px dotted #CBD5E1; font-size:11pt; }
+  .sumario li span:first-child { color:var(--amarelo); font-weight:800; min-width:8mm; }
+  .tree { font: 9pt/1.5 ui-monospace, Menlo, Consolas, monospace; background:#F8FAFC; border:1px solid var(--linha); border-radius:2.5mm; padding:3mm 4mm; white-space:pre; margin:0 0 4mm; break-inside: avoid; }
+  .tag { display:inline-block; padding:0.3mm 2mm; border-radius:99px; font-size:8.5pt; font-weight:700; background:#E3F5E6; color:#166534; }
+  .tag.aprox { background:#FFF4D6; color:#8A6100; }
+  .bolinha { display:inline-block; width:3mm; height:3mm; border-radius:50%; margin-right:1.5mm; vertical-align:-0.3mm; }
+  .duas-col { display:grid; grid-template-columns: 1fr 1fr; gap:5mm; }
+  svg text { font-family: "Inter", Arial, sans-serif; }
+</style>
+</head>
+<body>
+<div class="tela-apenas">📄 Para salvar em PDF: <b>Ctrl+P</b> → “Salvar como PDF” → marque <b>Gráficos de plano de fundo</b> e desmarque <b>Cabeçalhos e rodapés</b>.</div>
+<main>
+
+<!-- ======================= CAPA ======================= -->
+<section class="capa">
+  <div class="capa-conteudo">
+    <div class="marca">Grupo Anchieta</div>
+    <div class="inst" id="capaInst"></div>
+    <h1>Realidade Aumentada<br>Markerless:<br>Prédios do Campus</h1>
+    <div class="sub" id="capaAtividade"></div>
+  </div>
+  <svg class="pino" viewBox="0 0 120 170" aria-hidden="true">
+    <defs><radialGradient id="gp" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#FF8A80"/><stop offset=".5" stop-color="#E53935"/><stop offset="1" stop-color="#8E1A17"/></radialGradient></defs>
+    <rect x="8" y="0" width="104" height="34" rx="9" fill="rgba(12,20,38,.9)"/>
+    <text x="60" y="23" text-anchor="middle" fill="#fff" font-size="15" font-weight="800">Prédio 1</text>
+    <path d="M60 166 L27 86 A36 36 0 1 1 93 86 Z" fill="url(#gp)" stroke="rgba(0,0,0,.25)" stroke-width="3"/>
+    <circle cx="60" cy="72" r="15" fill="#fff"/>
+  </svg>
+  <div class="bloco-grupo">
+    <b id="capaGrupo"></b>
+    <div class="lista" id="capaIntegrantes"></div>
+    <div class="meta" id="capaMeta"></div>
+  </div>
+</section>
+
+<!-- ======================= SUMÁRIO ======================= -->
+<section>
+  <h2>Sumário</h2>
+  <ol class="sumario">
+    <li><span>1</span><span>Introdução e objetivos</span></li>
+    <li><span>2</span><span>Fundamentação: RA markerless por localização</span></li>
+    <li><span>3</span><span>Tecnologias utilizadas</span></li>
+    <li><span>4</span><span>Arquitetura do sistema</span></li>
+    <li><span>5</span><span>Estrutura de pastas e arquivos</span></li>
+    <li><span>6</span><span>Funcionamento detalhado</span></li>
+    <li><span>7</span><span>Pontos mapeados e regra dos 50 metros</span></li>
+    <li><span>8</span><span>Interface do aplicativo</span></li>
+    <li><span>9</span><span>Ferramenta de calibração</span></li>
+    <li><span>10</span><span>Publicação na nuvem (link compartilhado)</span></li>
+    <li><span>11</span><span>Testes e roteiro de uso em campo</span></li>
+    <li><span>12</span><span>Limitações e melhorias futuras</span></li>
+    <li><span>13</span><span>Referências</span></li>
+  </ol>
+
+  <h3 style="margin-top:10mm">Resumo</h3>
+  <p>Este documento descreve o aplicativo <b>RA Markerless – Campus Anchieta</b>, desenvolvido para a Atividade 03. O app usa <b>Realidade Aumentada sem marcadores</b> (por localização): a câmera do celular mostra o campus e, sobre cada prédio, aparece um <b>marcador de localização (pino vermelho)</b> com o <b>nome do prédio logo acima</b> e a distância até o usuário. Os pontos mapeados são o <b>Prédio 1, Prédio 2, Prédio 3, Prédio 4 e o Anfiteatro</b>, visíveis a partir de 50 metros ou mais. O projeto é uma aplicação web (HTML, CSS e JavaScript) construída com <b>A-Frame</b> e <b>AR.js</b>, publicada na nuvem pelo GitHub Pages, e roda direto no navegador do celular, sem instalação.</p>
+</section>
+
+<!-- ======================= 1 ======================= -->
+<section class="cap nova">
+  <h2><span class="n">1</span>Introdução e objetivos</h2>
+  <p>A Realidade Aumentada (RA) sobrepõe informações digitais ao mundo real em tempo real. Na RA <b>baseada em marcadores</b>, o app precisa “enxergar” uma imagem impressa (QR, Hiro, etc.) para saber onde desenhar o conteúdo. Na RA <b>markerless</b>, o posicionamento vem de outros sensores. Neste projeto, ele vem do <b>GPS</b> (onde o usuário está) e da <b>bússola e giroscópio</b> (para onde o celular aponta), técnica conhecida como <i>location-based AR</i>.</p>
+  <p>O objetivo foi construir um app que, ao apontar a câmera para o campus, mostre a localização de cada prédio com um marcador e o nome do prédio logo acima, conforme as definições da atividade.</p>
+
+  <h3>1.1 Requisitos da atividade e como foram atendidos</h3>
+  <table>
+    <thead><tr><th style="width:38%">Requisito (enunciado)</th><th>Solução no projeto</th></tr></thead>
+    <tbody>
+      <tr><td><b>A.</b> App com RA Markerless que mostra a localização do prédio com o marcador e o nome do prédio logo acima.</td>
+          <td>RA por localização com AR.js (<code>gps-new-camera</code> e <code>gps-new-entity-place</code>). Cada prédio recebe o componente próprio <code>marcador-predio</code>: pino vermelho de localização com um rótulo acima contendo o <b>nome</b> e a <b>distância</b>.</td></tr>
+      <tr><td><b>B.</b> Mapear os prédios do mapa + anfiteatro, com distância de pelo menos 50 metros.</td>
+          <td>Pontos: Prédio 1, 2, 3, 4 e Anfiteatro (Biblioteca e Prédio Administrativo ficam como opcionais). Os marcadores são visíveis de 50 m até 2 km, com <b>escala adaptativa</b> para continuarem legíveis de longe. A ferramenta de calibração confere se os pontos estão a ≥ 50 m entre si (seção 7).</td></tr>
+      <tr><td><b>C.a</b> Vídeo MP4 com a explicação e a filmagem dos pontos sendo localizados.</td>
+          <td>O app tem tela cheia sem distrações, radar, lista de distâncias e aviso de chegada, pensados para a gravação. Há um roteiro de vídeo em <code>docs/roteiro-video.md</code>.</td></tr>
+      <tr><td><b>C.b</b> Documento PDF explicando a estrutura do projeto.</td><td>Este documento.</td></tr>
+      <tr><td><b>C.c</b> Arquivo HTML com link compartilhado (nuvem) do projeto completo.</td>
+          <td>Arquivo <code>entrega.html</code> com os links do app publicado (GitHub Pages), do repositório (GitHub) e um QR Code para abrir no celular.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>1.2 Escopo</h3>
+  <ul>
+    <li>Funciona no navegador do celular (Chrome no Android e Safari no iPhone), sem instalar nada.</li>
+    <li>Mostra os prédios do <b>Campus Prof. Pedro C. Fornari</b> (Av. Dr. Adoniro Ladeira, 94, Jundiaí/SP).</li>
+    <li>Inclui modo simulação (para testar e demonstrar fora do campus) e uma ferramenta de calibração das coordenadas.</li>
+  </ul>
+</section>
+
+<!-- ======================= 2 ======================= -->
+<section class="cap">
+  <h2><span class="n">2</span>Fundamentação: RA markerless por localização</h2>
+  <h3>2.1 Sensores envolvidos</h3>
+  <table>
+    <thead><tr><th style="width:24%">Sensor</th><th style="width:30%">API do navegador</th><th>Uso no app</th></tr></thead>
+    <tbody>
+      <tr><td>Câmera traseira</td><td><code>navigator.mediaDevices.getUserMedia</code></td><td>Imagem do mundo real exibida como fundo da cena 3D.</td></tr>
+      <tr><td>GPS / GNSS</td><td><code>navigator.geolocation.watchPosition</code></td><td>Latitude e longitude do usuário, com precisão típica de 3 a 15 m ao ar livre.</td></tr>
+      <tr><td>Magnetômetro (bússola), giroscópio e acelerômetro</td><td><code>deviceorientationabsolute</code> / <code>deviceorientation</code></td><td>Orientação do aparelho (ângulos α, β, γ). O α absoluto indica o Norte e gira a câmera virtual junto com o celular.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.2 Coordenadas geográficas e distância (Haversine)</h3>
+  <p>As posições usam o sistema <b>WGS84</b> (o mesmo do GPS), em graus decimais. A distância entre o usuário e cada prédio é calculada pela <b>fórmula de Haversine</b>, que considera a curvatura da Terra (R = 6.371.000 m):</p>
+  <div class="formula">a = sin²(Δφ/2) + cos φ₁ · cos φ₂ · sin²(Δλ/2) &nbsp;&nbsp;⇒&nbsp;&nbsp; d = 2R · atan2(√a, √(1 − a))</div>
+  <p>em que φ é a latitude e λ a longitude, em radianos. O <b>rumo</b> (azimute), isto é, a direção do prédio em relação ao Norte, é dado por:</p>
+  <div class="formula">θ = atan2( sin Δλ · cos φ₂ , cos φ₁ · sin φ₂ − sin φ₁ · cos φ₂ · cos Δλ )</div>
+  <p>Essas funções estão em <code>js/geo.js</code> (<code>Geo.distancia</code> e <code>Geo.rumo</code>) e alimentam os rótulos, a lista, o radar e o aviso de chegada.</p>
+
+  <h3>2.3 Do mapa para o mundo 3D (Web Mercator)</h3>
+  <p>O AR.js converte latitude e longitude em coordenadas de um mundo 3D usando a projeção <b>Web Mercator (EPSG:3857)</b>: x = R·λ e y = R·ln(tan(π/4 + φ/2)), com R = 6.378.137 m. No mundo do A-Frame, o eixo <b>+X aponta para o Leste</b>, o eixo <b>−Z para o Norte</b> e o eixo <b>Y para cima</b>. A câmera virtual é colocada na posição do GPS e cada prédio na sua coordenada. Assim, o motor 3D projeta cada prédio no lugar certo da tela. Na latitude do campus (−23,2°), a projeção amplia as distâncias horizontais por um fator de 1/cos φ ≈ 1,088, compensado no cálculo de escala e na anti-sobreposição.</p>
+
+  <div class="caixa azul"><p><b>Por que “markerless”?</b> Nenhuma imagem impressa é necessária. O conteúdo é ancorado em <b>coordenadas geográficas reais</b>. Basta estar no campus, com GPS e bússola ativos, para os prédios serem localizados.</p></div>
+</section>
+
+<!-- ======================= 3 ======================= -->
+<section class="cap">
+  <h2><span class="n">3</span>Tecnologias utilizadas</h2>
+  <table>
+    <thead><tr><th style="width:26%">Tecnologia</th><th style="width:12%">Versão</th><th>Função no projeto</th></tr></thead>
+    <tbody>
+      <tr><td>HTML5, CSS3, JavaScript</td><td>—</td><td>Estrutura das páginas, interface (HUD) e lógica do app. Não há etapa de compilação: o código roda como está.</td></tr>
+      <tr><td><b>A-Frame</b></td><td>1.3.0</td><td>Framework de RA/RV para a web baseado em entidades e componentes. Cria a cena 3D, a câmera e a renderização WebGL (usa internamente o <b>three.js</b> r137).</td></tr>
+      <tr><td><b>AR.js</b> (location-based)</td><td>3.4.5</td><td>Biblioteca de RA para a web. Componentes usados: <code>arjs</code> (vídeo da câmera como textura), <code>gps-new-camera</code> (posição da câmera pelo GPS), <code>arjs-device-orientation-controls</code> (rotação pela bússola/giroscópio) e <code>gps-new-entity-place</code> (posição de cada prédio).</td></tr>
+      <tr><td>Canvas 2D + <code>THREE.CanvasTexture</code></td><td>—</td><td>Desenho do pino e do rótulo com o nome do prédio (suporta acentos como em “Prédio”).</td></tr>
+      <tr><td><b>Leaflet</b></td><td>1.9.4</td><td>Mapa interativo da ferramenta de calibração, com imagens de satélite (Esri World Imagery) e ruas (OpenStreetMap).</td></tr>
+      <tr><td>APIs do navegador</td><td>—</td><td>Geolocation, MediaDevices (câmera), DeviceOrientation (sensores), Vibration (aviso de chegada), Screen Wake Lock (tela ligada) e localStorage (calibração).</td></tr>
+      <tr><td><b>GitHub + GitHub Pages</b></td><td>—</td><td>Repositório do código e hospedagem gratuita com <b>HTTPS</b>, exigido pelos navegadores para liberar câmera e GPS.</td></tr>
+    </tbody>
+  </table>
+  <div class="caixa"><p><b>Bibliotecas locais:</b> as bibliotecas ficam copiadas na pasta <code>libs/</code>, então o app não depende de CDNs externas. Só os mapas da calibração precisam de internet.</p></div>
+
+  <h3>3.1 Por que WebAR (navegador) em vez de um app instalado?</h3>
+  <ul>
+    <li><b>Compartilhamento por link:</b> o professor abre o projeto pelo link ou QR Code, sem instalar APK nem passar pela loja de apps.</li>
+    <li><b>Multiplataforma:</b> o mesmo código roda em Android e iOS.</li>
+    <li><b>Código aberto e legível:</b> a estrutura pode ser auditada no repositório, o que atende ao entregável “projeto completo na nuvem”.</li>
+  </ul>
+</section>
+
+<!-- ======================= 4 ======================= -->
+<section class="cap nova">
+  <h2><span class="n">4</span>Arquitetura do sistema</h2>
+  <p>O sistema é organizado em camadas. Os sensores do celular são lidos pelas APIs do navegador, o AR.js transforma essas leituras em posição e rotação da câmera 3D, o A-Frame/three.js renderiza a cena e o código do projeto cria e atualiza os marcadores e a interface.</p>
+  <figure>
+  <svg viewBox="0 0 680 520" width="100%" role="img" aria-label="Diagrama de arquitetura em camadas">
+    <defs><marker id="seta" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748B"/></marker></defs>
+    <!-- camada tela -->
+    <rect x="10" y="10" width="660" height="62" rx="10" fill="#FFF7DB" stroke="#F9C21A"/>
+    <text x="24" y="32" font-size="12" font-weight="800" fill="#8A6100">TELA DO CELULAR</text>
+    <text x="24" y="54" font-size="12" fill="#1E293B">Vídeo da câmera + pinos com nome e distância + HUD (status do GPS, rumo, radar, lista, cartão, avisos)</text>
+    <!-- camada projeto -->
+    <rect x="10" y="88" width="660" height="128" rx="10" fill="#EFF6FF" stroke="#1565C0"/>
+    <text x="24" y="110" font-size="12" font-weight="800" fill="#0B3D7A">CÓDIGO DO PROJETO (js/)</text>
+    <g font-size="11">
+      <rect x="24" y="120" width="146" height="84" rx="8" fill="#fff" stroke="#93C5FD"/><text x="34" y="140" font-weight="700">config.js</text><text x="34" y="158">grupo, regras e</text><text x="34" y="173">lista de prédios</text><text x="34" y="188">(lat/lon, cor, altura)</text>
+      <rect x="182" y="120" width="146" height="84" rx="8" fill="#fff" stroke="#93C5FD"/><text x="192" y="140" font-weight="700">geo.js</text><text x="192" y="158">Haversine, rumo,</text><text x="192" y="173">deslocamento,</text><text x="192" y="188">calibração (storage)</text>
+      <rect x="340" y="120" width="146" height="84" rx="8" fill="#fff" stroke="#93C5FD"/><text x="350" y="140" font-weight="700">componentes.js</text><text x="350" y="158">marcador-predio:</text><text x="350" y="173">pino + nome (canvas),</text><text x="350" y="188">billboard e escala</text>
+      <rect x="498" y="120" width="158" height="84" rx="8" fill="#fff" stroke="#93C5FD"/><text x="508" y="140" font-weight="700">app-ra.js</text><text x="508" y="158">cria entidades, HUD,</text><text x="508" y="173">radar, anti-sobrepo-</text><text x="508" y="188">sição, simulação</text>
+    </g>
+    <!-- camada aframe -->
+    <rect x="10" y="232" width="660" height="62" rx="10" fill="#F1F5F9" stroke="#94A3B8"/>
+    <text x="24" y="254" font-size="12" font-weight="800" fill="#334155">A-FRAME 1.3.0 / THREE.JS (WebGL)</text>
+    <text x="24" y="276" font-size="12">Cena 3D &lt;a-scene&gt;, entidades &lt;a-entity&gt;, câmera &lt;a-camera&gt;, laço de renderização (tick)</text>
+    <!-- camada arjs -->
+    <rect x="10" y="310" width="660" height="98" rx="10" fill="#FEF2F2" stroke="#E53935"/>
+    <text x="24" y="332" font-size="12" font-weight="800" fill="#B71C1C">AR.JS 3.4.5 (LOCATION-BASED)</text>
+    <g font-size="11">
+      <rect x="24" y="342" width="150" height="54" rx="8" fill="#fff" stroke="#FCA5A5"/><text x="34" y="362" font-weight="700">arjs (webcam)</text><text x="34" y="380">vídeo como fundo</text>
+      <rect x="184" y="342" width="150" height="54" rx="8" fill="#fff" stroke="#FCA5A5"/><text x="194" y="362" font-weight="700">gps-new-camera</text><text x="194" y="380">GPS → posição</text>
+      <rect x="344" y="342" width="150" height="54" rx="8" fill="#fff" stroke="#FCA5A5"/><text x="354" y="362" font-weight="700">device-orientation</text><text x="354" y="380">bússola → rotação</text>
+      <rect x="504" y="342" width="152" height="54" rx="8" fill="#fff" stroke="#FCA5A5"/><text x="514" y="362" font-weight="700">gps-new-entity-place</text><text x="514" y="380">lat/lon → mundo 3D</text>
+    </g>
+    <!-- camada apis/sensores -->
+    <rect x="10" y="424" width="660" height="86" rx="10" fill="#ECFDF5" stroke="#10B981"/>
+    <g font-size="11">
+      <rect x="24" y="434" width="150" height="40" rx="8" fill="#fff" stroke="#6EE7B7"/><text x="34" y="452" font-weight="700">getUserMedia</text><text x="34" y="467">câmera traseira</text>
+      <rect x="184" y="434" width="150" height="40" rx="8" fill="#fff" stroke="#6EE7B7"/><text x="194" y="452" font-weight="700">Geolocation API</text><text x="194" y="467">GPS / GNSS</text>
+      <rect x="344" y="434" width="150" height="40" rx="8" fill="#fff" stroke="#6EE7B7"/><text x="354" y="452" font-weight="700">DeviceOrientation</text><text x="354" y="467">bússola + giroscópio</text>
+      <rect x="504" y="434" width="152" height="40" rx="8" fill="#fff" stroke="#6EE7B7" stroke-dasharray="4 3"/><text x="514" y="452" font-weight="700">config.js</text><text x="514" y="467">lat/lon dos prédios</text>
+    </g>
+    <text x="24" y="498" font-size="12" font-weight="800" fill="#065F46">NAVEGADOR (HTTPS) + SENSORES DO CELULAR</text>
+    <g stroke="#64748B" stroke-width="2" marker-end="url(#seta)">
+      <line x1="99" y1="434" x2="99" y2="398"/><line x1="259" y1="434" x2="259" y2="398"/><line x1="419" y1="434" x2="419" y2="398"/><line x1="580" y1="434" x2="580" y2="398"/>
+      <line x1="340" y1="310" x2="340" y2="296"/><line x1="340" y1="232" x2="340" y2="218"/><line x1="340" y1="88" x2="340" y2="74"/>
+    </g>
+  </svg>
+  <figcaption>Figura 1 – Arquitetura em camadas: dos sensores do celular até a imagem final na tela.</figcaption>
+  </figure>
+
+  <h3>4.1 Fluxo de execução</h3>
+  <figure>
+  <svg viewBox="0 0 680 272" width="100%" role="img" aria-label="Fluxo de execução do app">
+    <defs><marker id="s2" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0B3D7A"/></marker></defs>
+    <g font-size="11" text-anchor="middle">
+      <rect x="8" y="16" width="150" height="70" rx="10" fill="#0B3D7A"/><text x="83" y="44" fill="#fff" font-weight="700">1. Abrir ar.html</text><text x="83" y="62" fill="#fff">(link HTTPS)</text>
+      <rect x="180" y="16" width="150" height="70" rx="10" fill="#0B3D7A"/><text x="255" y="44" fill="#fff" font-weight="700">2. Permissões</text><text x="255" y="62" fill="#fff">câmera · GPS · sensores</text>
+      <rect x="352" y="16" width="150" height="70" rx="10" fill="#0B3D7A"/><text x="427" y="44" fill="#fff" font-weight="700">3. Cena carregada</text><text x="427" y="62" fill="#fff">AR.js liga câmera e GPS</text>
+      <rect x="524" y="16" width="150" height="70" rx="10" fill="#0B3D7A"/><text x="599" y="40" fill="#fff" font-weight="700">4. Cria marcadores</text><text x="599" y="58" fill="#fff">config.js + calibração</text><text x="599" y="74" fill="#fff">(1 entidade por prédio)</text>
+      <rect x="524" y="160" width="150" height="74" rx="10" fill="#F9C21A"/><text x="599" y="186" font-weight="700">5. Nova posição GPS</text><text x="599" y="204">(evento enviado</text><text x="599" y="220">pelo AR.js)</text>
+      <rect x="352" y="160" width="150" height="74" rx="10" fill="#F9C21A"/><text x="427" y="186" font-weight="700">6. Cálculos</text><text x="427" y="204">distância, rumo, mais</text><text x="427" y="220">próximo, sobreposição</text>
+      <rect x="180" y="160" width="150" height="74" rx="10" fill="#F9C21A"/><text x="255" y="186" font-weight="700">7. Atualiza interface</text><text x="255" y="204">rótulos, lista, cartão,</text><text x="255" y="220">aviso de chegada</text>
+      <rect x="8" y="160" width="150" height="74" rx="10" fill="#E53935"/><text x="83" y="186" fill="#fff" font-weight="700">8. A cada quadro</text><text x="83" y="204" fill="#fff">bússola gira a câmera;</text><text x="83" y="220" fill="#fff">billboard + escala + radar</text>
+    </g>
+    <g stroke="#0B3D7A" stroke-width="2.2" fill="none" marker-end="url(#s2)">
+      <line x1="158" y1="51" x2="176" y2="51"/><line x1="330" y1="51" x2="348" y2="51"/><line x1="502" y1="51" x2="520" y2="51"/>
+      <line x1="599" y1="86" x2="599" y2="156"/>
+      <line x1="524" y1="197" x2="506" y2="197"/><line x1="352" y1="197" x2="334" y2="197"/><line x1="180" y1="197" x2="162" y2="197"/>
+      <path d="M83 234 L83 248 L599 248 L599 238"/>
+    </g>
+    <text x="340" y="266" font-size="10.5" text-anchor="middle" fill="#0B3D7A">↻ repete a cada nova leitura do GPS, enquanto o app está aberto</text>
+  </svg>
+  <figcaption>Figura 2 – Fluxo de execução da tela de Realidade Aumentada.</figcaption>
+  </figure>
+</section>
+
+<!-- ======================= 5 ======================= -->
+<section class="cap">
+  <h2><span class="n">5</span>Estrutura de pastas e arquivos</h2>
+<div class="tree">ra-markerless-anchieta/
+├── index.html              ← tela inicial (menu, verificação do aparelho, equipe)
+├── ar.html                 ← tela de Realidade Aumentada (cena A-Frame + HUD)
+├── calibrar.html           ← ferramenta de calibração das coordenadas (mapa)
+├── entrega.html            ← página de entrega com os links da nuvem e QR Code
+├── README.md               ← instruções do repositório
+├── .nojekyll               ← faz o GitHub Pages servir os arquivos como estão
+├── css/
+│   └── estilo.css          ← estilos de todas as telas
+├── js/
+│   ├── config.js           ← ★ dados do grupo e coordenadas dos prédios
+│   ├── geo.js              ← cálculos geográficos e calibração
+│   ├── componentes.js      ← componente A-Frame "marcador-predio"
+│   ├── app-ra.js           ← lógica da tela de RA
+│   └── calibrar.js         ← lógica da ferramenta de calibração
+├── libs/                   ← bibliotecas (cópias locais)
+│   ├── aframe-v1.3.0.min.js
+│   ├── ar-threex-location-only.js   (AR.js 3.4.5)
+│   ├── aframe-ar.js                 (AR.js 3.4.5)
+│   └── leaflet/            (leaflet.js, leaflet.css, images/)
+├── assets/
+│   ├── icone.svg / icone.png
+└── docs/
+    ├── documentacao.html   ← fonte deste documento (gera o PDF)
+    ├── roteiro-video.md    ← roteiro para o vídeo MP4
+    └── img/                ← capturas de tela usadas no documento</div>
+
+  <table>
+    <thead><tr><th style="width:26%">Arquivo</th><th>Responsabilidade</th></tr></thead>
+    <tbody>
+      <tr><td><code>js/config.js</code></td><td>Único arquivo a editar para adaptar o app: dados do grupo, regras (distância mínima, alcance, raio de chegada, precisão mínima do GPS) e a lista de pontos com <code>id</code>, <code>nome</code>, <code>descricao</code>, <code>latitude</code>, <code>longitude</code>, <code>altura</code>, <code>cor</code> e <code>ativo</code>.</td></tr>
+      <tr><td><code>js/geo.js</code></td><td>Biblioteca interna <code>Geo</code>: distância (Haversine), rumo, deslocamento de um ponto, formatação, leitura e gravação da calibração no <code>localStorage</code>, validação da distância mínima e geração de um novo <code>config.js</code>.</td></tr>
+      <tr><td><code>js/componentes.js</code></td><td>Componente A-Frame <code>marcador-predio</code>: desenha pino e rótulo num canvas, aplica como textura, mantém o plano virado para o usuário, ajusta a escala pela distância, eleva o marcador quando há sobreposição e controla a ordem de desenho.</td></tr>
+      <tr><td><code>js/app-ra.js</code></td><td>Orquestra a tela de RA: cria as entidades, recebe as posições do GPS, calcula distâncias e rumos, destaca o prédio mais próximo, organiza os rótulos, atualiza radar, lista e cartão, emite avisos e implementa o modo simulação.</td></tr>
+      <tr><td><code>js/calibrar.js</code></td><td>Mapa Leaflet com satélite, pinos arrastáveis, toque no mapa, média de GPS, tabela de distâncias entre pontos e exportação do <code>config.js</code>.</td></tr>
+      <tr><td><code>ar.html</code></td><td>Declara a cena: <code>&lt;a-scene arjs&gt;</code> com vídeo da câmera e <code>&lt;a-camera gps-new-camera&gt;</code>, além do HTML da interface sobreposta.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ======================= 6 ======================= -->
+<section class="cap">
+  <h2><span class="n">6</span>Funcionamento detalhado</h2>
+  <h3>6.1 A cena de RA (ar.html)</h3>
+  <p>A cena usa o sistema <code>arjs</code> com <code>videoTexture</code>, que exibe a câmera traseira como fundo. A câmera virtual recebe <code>gps-new-camera</code>, que acompanha o GPS (ignorando leituras com precisão pior que 60 m e movimentos menores que 2 m) e, no celular, adiciona o controle de orientação pela bússola.</p>
+<pre><span class="k">&lt;a-scene</span> vr-mode-ui=<span class="s">"enabled: false"</span>
+         arjs=<span class="s">"sourceType: webcam; videoTexture: true; debugUIEnabled: false"</span>
+         renderer=<span class="s">"antialias: true; alpha: true; sortObjects: true"</span>
+         cursor=<span class="s">"rayOrigin: mouse"</span> raycaster=<span class="s">"objects: .clicavel; far: 20000"</span><span class="k">&gt;</span>
+  <span class="k">&lt;a-camera</span> id=<span class="s">"camera"</span> gps-new-camera=<span class="s">"gpsMinDistance: 2; positionMinAccuracy: 60"</span>
+            wasd-controls-enabled=<span class="s">"false"</span> far=<span class="s">"20000"</span><span class="k">&gt;&lt;/a-camera&gt;</span>
+<span class="k">&lt;/a-scene&gt;</span></pre>
+
+  <h3>6.2 Criação dos marcadores (app-ra.js)</h3>
+  <p>Quando a cena termina de carregar, o app lê os pontos ativos (do <code>config.js</code>, com a calibração local aplicada por cima) e cria uma entidade para cada um:</p>
+<pre>pontos.forEach(<span class="k">function</span> (p) {
+  <span class="k">var</span> el = document.createElement(<span class="s">'a-entity'</span>);
+  el.setAttribute(<span class="s">'gps-new-entity-place'</span>, { latitude: p.latitude, longitude: p.longitude });
+  el.setAttribute(<span class="s">'marcador-predio'</span>, { nome: p.nome, cor: p.cor, altura: p.altura });
+  el.classList.add(<span class="s">'clicavel'</span>);                 <span class="c">// toque abre o cartão de detalhes</span>
+  cena.appendChild(el);
+});</pre>
+
+  <h3>6.3 O marcador: pino + nome acima (componentes.js)</h3>
+  <p>O componente <code>marcador-predio</code> desenha num <code>&lt;canvas&gt;</code> de 512×640 px o <b>rótulo</b> (nome em destaque, distância em amarelo e faixa com a cor do prédio) e, logo abaixo, o <b>pino vermelho</b> de localização. O canvas vira textura (<code>THREE.CanvasTexture</code>) de um plano cuja <b>ponta do pino fica exatamente na coordenada do prédio</b>, na altura configurada (10 a 14 m, perto do telhado). A cada quadro:</p>
+  <ul>
+    <li><b>Billboard:</b> o plano gira no eixo Y para ficar sempre de frente para o usuário: <code>rotation.y = atan2(dx, dz)</code>.</li>
+    <li><b>Escala adaptativa:</b> um objeto real de 10 m a 300 m de distância seria minúsculo na tela. Por isso a escala cresce com a distância: <code>s = 0,42 · d<sup>0,85</sup></code> (limitada entre 1,5 e 150). Com o expoente menor que 1, prédios distantes ficam um pouco menores, o que dá noção de profundidade sem deixar de ser legível.</li>
+    <li><b>Redesenho:</b> quando a distância muda, o texto do rótulo é atualizado (“a 120 m”) e a textura é marcada para atualização. O prédio mais próximo recebe uma borda amarela.</li>
+  </ul>
+  <table style="width:78%;margin-left:auto;margin-right:auto">
+    <thead><tr><th class="num">Distância real</th><th class="num">Largura do marcador</th><th class="num">Ângulo na tela</th></tr></thead>
+    <tbody id="tabelaEscala"></tbody>
+  </table>
+
+  <h3>6.4 Anti-sobreposição dos rótulos</h3>
+  <p>Quando dois prédios estão quase na mesma direção (por exemplo, um a 95 m e outro a 270 m atrás dele), os marcadores se sobreporiam. A função <code>organizarRotulos()</code> percorre os marcadores do <b>mais próximo para o mais distante</b> e calcula, em graus, a faixa horizontal e vertical que cada um ocupa no campo de visão. Se um marcador mais distante cair sobre um mais próximo, ele é <b>elevado</b> até ficar 1,5° acima, e uma <b>haste</b> branca liga o pino à sua posição real. A ordem de desenho (<code>renderOrder</code>) garante que o marcador mais próximo fique por cima. A elevação é suavizada quadro a quadro para não “pular”.</p>
+
+  <h3>6.5 Distância, rumo, radar e chegada</h3>
+  <p>A cada nova posição do GPS (evento <code>gps-camera-update-position</code>), o app calcula a distância (Haversine) e o rumo de cada prédio. A direção para onde o celular aponta é obtida do vetor de visão da câmera 3D, <code>rumoCâmera = atan2(dir.x, −dir.z)</code>, e a diferença entre os dois rumos orienta:</p>
+  <ul>
+    <li>o <b>radar</b> (canto superior direito), com o cone de visão, a letra N e os prédios numerados;</li>
+    <li>as <b>setas</b> da lista inferior, ordenada do mais próximo para o mais distante;</li>
+    <li>o <b>cartão de detalhes</b> (“42° NE, à sua frente”).</li>
+  </ul>
+  <p>Ao entrar no raio de <b>15 m</b> de um prédio, aparece o aviso “📍 Você chegou: Prédio X” com vibração. Prédios a mais de 2 km são ocultados, e um aviso orienta o usuário a ir ao campus ou usar o modo simulação.</p>
+
+  <h3>6.6 Modo simulação</h3>
+  <p>Com o parâmetro <code>?sim=campus</code> (ou <code>?sim=lat,lon</code> ou <code>?sim=predio2</code>), o GPS real é desligado e a posição é injetada pelo método <code>fakeGps()</code> do AR.js. As setas do teclado ou os botões na tela “andam” 5 m na direção para onde a câmera aponta. Isso permite testar e demonstrar o app no computador ou em casa.</p>
+
+  <h3>6.7 Indicadores de qualidade</h3>
+  <p>O status do GPS mostra a precisão em tempo real: verde (até 15 m), amarelo (até 60 m) e vermelho (acima disso, quando a leitura é descartada). Também há avisos para página sem HTTPS, permissão de localização negada e coordenadas ainda não calibradas. A tela é mantida ligada (Screen Wake Lock) durante o uso.</p>
+</section>
+
+<!-- ======================= 7 ======================= -->
+<section class="cap">
+  <h2><span class="n">7</span>Pontos mapeados e regra dos 50 metros</h2>
+  <p id="statusCoords"></p>
+  <table>
+    <thead><tr><th>Ponto</th><th class="num">Latitude</th><th class="num">Longitude</th><th class="num">Altura do pino</th><th>Situação</th></tr></thead>
+    <tbody id="tabelaPontos"></tbody>
+  </table>
+
+  <h3>7.1 Distância entre os pontos</h3>
+  <p>Matriz de distâncias (em metros) entre os pontos ativos. Valores abaixo de <span id="minimoTxt">50</span> m seriam destacados em vermelho.</p>
+  <table id="matriz"></table>
+  <p id="resumoMatriz"></p>
+
+  <h3>7.2 Interpretação da regra “pelo menos 50 metros”</h3>
+  <p>O enunciado pede os prédios do mapa e o anfiteatro “com uma distância de pelo menos 50 metros”. O projeto atende às duas leituras possíveis:</p>
+  <ol>
+    <li><b>Os pontos estão a ≥ 50 m uns dos outros.</b> A matriz acima e a ferramenta de calibração verificam isso automaticamente. Por esse motivo, Biblioteca e Prédio Administrativo, que ficam colados ao Prédio 2, vêm desativados por padrão.</li>
+    <li><b>O app localiza os prédios estando o usuário a ≥ 50 m deles.</b> O alcance é de até 2 km, e a escala adaptativa mantém o nome legível a 50, 100 ou 300 m. No vídeo, os pontos devem ser filmados de pelo menos 50 m, com a distância visível no rótulo.</li>
+  </ol>
+</section>
+
+<!-- ======================= 8 ======================= -->
+<section class="cap nova">
+  <h2><span class="n">8</span>Interface do aplicativo</h2>
+  <div class="caixa azul"><p>As capturas abaixo foram feitas em navegador de teste com câmera e GPS simulados (o fundo é uma imagem genérica). No celular, o fundo é a imagem real da câmera apontada para o campus.</p></div>
+  <div class="fotos">
+    <figure><img src="img/tela_inicial.png" alt="Tela inicial"><figcaption>Figura 3 – Tela inicial (menu).</figcaption></figure>
+    <figure><img src="img/ra_principal.png" alt="RA com marcadores"><figcaption>Figura 4 – Pino com o nome acima; Prédio 4 elevado sobre o Prédio 1 (anti-sobreposição).</figcaption></figure>
+    <figure><img src="img/ra_predio2.png" alt="RA virada para nordeste"><figcaption>Figura 5 – Ao girar o celular, outros prédios entram no campo de visão.</figcaption></figure>
+  </div>
+  <div class="fotos" style="margin-top:6mm">
+    <figure><img src="img/ra_cartao.png" alt="Cartão de detalhes"><figcaption>Figura 6 – Cartão de detalhes ao tocar num prédio.</figcaption></figure>
+    <figure><img src="img/ra_simulacao.png" alt="Modo simulação"><figcaption>Figura 7 – Modo simulação com controles de movimento.</figcaption></figure>
+    <figure><img src="img/ra_aviso.png" alt="Aviso de calibração"><figcaption>Figura 8 – Aviso de coordenadas ainda não calibradas.</figcaption></figure>
+  </div>
+  <h3>Elementos da tela de RA</h3>
+  <table>
+    <tbody>
+      <tr><td style="width:30%"><b>Barra superior</b></td><td>Voltar ao menu, status/precisão do GPS e rumo atual (graus e ponto cardeal).</td></tr>
+      <tr><td><b>Radar</b></td><td>Visão de cima: usuário no centro, cone amarelo = para onde o celular aponta, N = Norte, círculos numerados = prédios (1–4, A = Anfiteatro).</td></tr>
+      <tr><td><b>Marcadores 3D</b></td><td>Pino vermelho sobre o prédio, nome logo acima e distância. Borda amarela no mais próximo.</td></tr>
+      <tr><td><b>Lista inferior</b></td><td>Prédios ordenados por distância, com seta indicando a direção relativa. Tocar abre o cartão.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ======================= 9 ======================= -->
+<section class="cap">
+  <h2><span class="n">9</span>Ferramenta de calibração</h2>
+  <p>A qualidade da RA por localização depende de coordenadas corretas. A página <code>calibrar.html</code> permite definir a posição de cada prédio de três formas:</p>
+  <ol>
+    <li><b>Tocar no mapa de satélite</b> (Esri World Imagery) sobre o centro do telhado do prédio;</li>
+    <li><b>Arrastar o pino</b> do prédio no mapa;</li>
+    <li><b>Usar o GPS no local:</b> em frente ao prédio, o app coleta 8 leituras com precisão ≤ 30 m e calcula a <b>média ponderada pelo inverso do quadrado da precisão</b> (leituras mais precisas pesam mais): <code>lat = Σ(latᵢ/σᵢ²) / Σ(1/σᵢ²)</code>.</li>
+  </ol>
+  <p>Cada alteração é salva no <code>localStorage</code> do aparelho e usada imediatamente pela tela de RA. O botão <b>Exportar config.js</b> gera o arquivo final (com <code>"coordenadasCalibradas": true</code>), que substitui o <code>js/config.js</code> do repositório para valer em qualquer celular. A tabela de distâncias alerta quando dois pontos ficam a menos de 50 m.</p>
+  <div class="fotos largas">
+    <figure><img src="img/calibrar_painel.png" alt="Painel de calibração"><figcaption>Figura 9 – Seleção do prédio, coordenadas e métodos de posicionamento.</figcaption></figure>
+    <figure><img src="img/calibrar_distancias.png" alt="Tabela de distâncias"><figcaption>Figura 10 – Verificação automática da distância mínima.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ======================= 10 ======================= -->
+<section class="cap">
+  <h2><span class="n">10</span>Publicação na nuvem (link compartilhado)</h2>
+  <p>Os navegadores só liberam câmera e GPS em páginas <b>HTTPS</b>. O GitHub Pages oferece HTTPS gratuito e mantém o código-fonte público, o que atende ao entregável “link compartilhado do projeto completo”.</p>
+  <ol>
+    <li>Criar uma conta em <code>github.com</code> e um repositório público chamado <code>ra-markerless-anchieta</code>.</li>
+    <li>Em <b>Add file → Upload files</b>, arrastar <b>todo o conteúdo</b> da pasta do projeto (inclusive <code>libs/</code>, <code>js/</code>, <code>css/</code>, <code>assets/</code> e <code>docs/</code>) e clicar em <b>Commit changes</b>.</li>
+    <li>Em <b>Settings → Pages</b>, em “Build and deployment”, escolher <b>Deploy from a branch</b>, branch <code>main</code>, pasta <code>/ (root)</code>, e salvar.</li>
+    <li>Após 1 a 2 minutos, o app fica em <code>https://SEU-USUARIO.github.io/ra-markerless-anchieta/</code>.</li>
+    <li>Calibrar os prédios, exportar o <code>config.js</code> e substituí-lo no repositório (abrir o arquivo → ✏️ Edit → colar → Commit).</li>
+    <li>Colocar os links do app e do repositório em <code>js/config.js</code> e no topo do <code>entrega.html</code>.</li>
+  </ol>
+  <p id="linksAtuais"></p>
+  <div class="caixa"><p><b>Alternativas:</b> Netlify Drop (arrastar a pasta em <code>app.netlify.com/drop</code>) ou Vercel também servem por HTTPS. Para o repositório, o mesmo projeto pode ser compactado em ZIP e compartilhado no Google Drive com “qualquer pessoa com o link”.</p></div>
+</section>
+
+<!-- ======================= 11 ======================= -->
+<section class="cap">
+  <h2><span class="n">11</span>Testes e roteiro de uso em campo</h2>
+  <h3>11.1 Testes realizados</h3>
+  <table>
+    <thead><tr><th style="width:36%">Teste</th><th>Resultado esperado / obtido</th></tr></thead>
+    <tbody>
+      <tr><td>Carregamento da cena com câmera e GPS simulados (navegador de teste)</td><td>5 marcadores criados, sem erros no console; status “GPS ±5 m”.</td></tr>
+      <tr><td>Rumo da câmera com bússola simulada (α = 12°)</td><td>Rumo exibido 348° (N); Prédio 1 (352°) à frente, Anfiteatro (318°) à esquerda.</td></tr>
+      <tr><td>Distâncias (Haversine) e deslocamento</td><td>Deslocar 100 m a 45° e medir de volta: 100,00 m e 45,00°.</td></tr>
+      <tr><td>Anti-sobreposição</td><td>Prédio 4 (268 m) elevado acima do Prédio 1 (95 m), com haste; o mais próximo fica por cima.</td></tr>
+      <tr><td>Modo simulação + teclado</td><td>8 passos para frente = 40 m ao Norte; distâncias e lista atualizadas.</td></tr>
+      <tr><td>Usuário a 45 km do campus</td><td>Marcadores ocultos e aviso “Você está a 45,1 km…” com link para a simulação.</td></tr>
+      <tr><td>Calibração por toque no mapa e por média do GPS</td><td>Coordenada salva no aparelho e usada na hora pela tela de RA; média de 8 leituras concluída em cerca de 9 s.</td></tr>
+      <tr><td>Exportação da calibração</td><td><code>config.js</code> gerado é válido e reabre com <code>coordenadasCalibradas: true</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>11.2 Roteiro de uso no campus</h3>
+  <ol>
+    <li>Abrir o link do app no celular (Chrome no Android ou Safari no iPhone) e tocar em <b>Iniciar Realidade Aumentada</b>.</li>
+    <li>Permitir câmera, localização e sensores de movimento. No iPhone, tocar em “Permitir” no aviso de movimento.</li>
+    <li>Aguardar o status do GPS ficar verde ou amarelo (de preferência ao ar livre).</li>
+    <li>Ficar a pelo menos 50 m de um prédio e girar devagar até o pino com o nome aparecer sobre ele.</li>
+    <li>Se o marcador estiver deslocado, calibrar a bússola do celular (movimento em “8” no ar) e conferir as coordenadas em <b>Calibrar</b>.</li>
+  </ol>
+  <h3>11.3 Compatibilidade</h3>
+  <ul>
+    <li><b>Android:</b> Chrome 90+ (usa <code>deviceorientationabsolute</code>, bússola absoluta).</li>
+    <li><b>iPhone/iPad:</b> Safari no iOS 13+ (pede permissão de movimento por toque do usuário).</li>
+    <li><b>Computador:</b> funciona no modo simulação (arraste com o mouse para olhar ao redor).</li>
+  </ul>
+</section>
+
+<!-- ======================= 12 ======================= -->
+<section class="cap">
+  <h2><span class="n">12</span>Limitações e melhorias futuras</h2>
+  <table>
+    <thead><tr><th style="width:30%">Limitação</th><th>Explicação e mitigação</th></tr></thead>
+    <tbody>
+      <tr><td>Precisão do GPS</td><td>Celulares comuns têm erro de 3 a 15 m (pior perto de prédios altos). Mitigação: leituras com precisão pior que 60 m são descartadas, movimentos menores que 2 m são ignorados e os prédios são vistos de ≥ 50 m, onde esse erro pesa pouco no ângulo.</td></tr>
+      <tr><td>Bússola (magnetômetro)</td><td>Pode sofrer interferência de metais e eletrônicos. Mitigação: suavização da orientação (fator 0,2) e orientação ao usuário para calibrar a bússola.</td></tr>
+      <tr><td>Altitude</td><td>O AR.js considera o terreno plano (câmera a 1,6 m). Em desníveis, o pino pode aparecer um pouco acima ou abaixo do prédio.</td></tr>
+      <tr><td>Oclusão</td><td>O marcador aparece mesmo se houver outro prédio na frente. É o comportamento comum em apps de navegação, e a distância exibida ajuda a desambiguar.</td></tr>
+      <tr><td>Proporção do vídeo</td><td>O AR.js estica o vídeo da câmera para a tela, então pode haver pequena diferença entre o campo de visão real e o virtual.</td></tr>
+    </tbody>
+  </table>
+  <h3>Melhorias possíveis</h3>
+  <ul>
+    <li>Usar <b>ARCore Geospatial API (VPS)</b> ou Unity AR Foundation para posicionamento com precisão de centímetros baseada em imagens do Street View.</li>
+    <li>Modelo 3D simplificado do campus para <b>oclusão</b> e setas de navegação até o prédio escolhido.</li>
+    <li>Informações dinâmicas: horários de aula, salas e eventos de cada prédio.</li>
+  </ul>
+</section>
+
+<!-- ======================= 13 ======================= -->
+<section class="cap">
+  <h2><span class="n">13</span>Referências</h2>
+  <ul>
+    <li>A-FRAME. <i>A-Frame Documentation</i>. Disponível em: https://aframe.io/docs/1.3.0/.</li>
+    <li>AR.JS ORG. <i>AR.js Documentation – Location Based (new API)</i>. Disponível em: https://ar-js-org.github.io/AR.js-Docs/location-based/.</li>
+    <li>AR.JS ORG. <i>AR.js – repositório</i>. Disponível em: https://github.com/AR-js-org/AR.js.</li>
+    <li>LEAFLET. <i>Leaflet 1.9 Reference</i>. Disponível em: https://leafletjs.com/reference.html.</li>
+    <li>MDN WEB DOCS. <i>Geolocation API</i>; <i>DeviceOrientationEvent</i>; <i>MediaDevices.getUserMedia()</i>. Disponível em: https://developer.mozilla.org/.</li>
+    <li>SINNOTT, R. W. Virtues of the Haversine. <i>Sky and Telescope</i>, v. 68, n. 2, p. 159, 1984.</li>
+    <li>EPSG. <i>WGS 84 / Pseudo-Mercator (EPSG:3857)</i>. Disponível em: https://epsg.io/3857.</li>
+    <li>GITHUB. <i>GitHub Pages Documentation</i>. Disponível em: https://docs.github.com/pages.</li>
+  </ul>
+</section>
+
+</main>
+
+<script>
+(function () {
+  var cfg = window.RA_CONFIG, prj = cfg.projeto, $ = function (id) { return document.getElementById(id); };
+  $('capaInst').textContent = prj.instituicao;
+  $('capaAtividade').textContent = prj.atividade + ' · ' + cfg.campus.nome;
+  $('capaGrupo').textContent = prj.grupo;
+  $('capaIntegrantes').innerHTML = prj.integrantes.join('<br>');
+  var hoje = new Date();
+  var mes = hoje.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  $('capaMeta').innerHTML = prj.professor + '<br>Jundiaí/SP · ' + mes;
+
+  // tabela de escala (mesma fórmula do componente marcador-predio)
+  var fM = 1 / Math.cos(cfg.campus.latitude * Math.PI / 180);
+  $('tabelaEscala').innerHTML = [20, 50, 100, 200, 500, 1000].map(function (d) {
+    var dw = d * fM, s = Math.min(150, Math.max(1.5, 0.42 * Math.pow(dw, 0.85)));
+    var ang = 2 * Math.atan(s * 0.5 / dw) * 180 / Math.PI;
+    return '<tr><td class="num">' + Geo.formatarDistancia(d) + '</td><td class="num">' + s.toFixed(1).replace('.', ',') +
+      ' m</td><td class="num">' + ang.toFixed(1).replace('.', ',') + '°</td></tr>';
+  }).join('');
+
+  // pontos
+  var todos = Geo.todosPontos(), ativos = todos.filter(function (p) { return p.ativo; });
+  var calibrado = cfg.coordenadasCalibradas || Geo.temCalibracaoLocal();
+  $('statusCoords').innerHTML = calibrado
+    ? 'As coordenadas abaixo foram <b>calibradas</b> com a ferramenta <code>calibrar.html</code> e estão em <code>js/config.js</code>.'
+    : 'As coordenadas abaixo são <b>aproximadas</b> (estimadas a partir do endereço do campus e do mapa da atividade). Elas devem ser <b>calibradas</b> com <code>calibrar.html</code> antes do uso em campo (seção 9).';
+  $('tabelaPontos').innerHTML = todos.map(function (p) {
+    return '<tr' + (p.ativo ? '' : ' style="opacity:.55"') + '><td><span class="bolinha" style="background:' + p.cor + '"></span><b>' + p.nome + '</b>' +
+      (p.ativo ? '' : ' (opcional, desativado)') + '</td><td class="num">' + Geo.formatarCoord(p.latitude) + '</td><td class="num">' +
+      Geo.formatarCoord(p.longitude) + '</td><td class="num">' + p.altura + ' m</td><td>' +
+      (calibrado ? '<span class="tag">calibrada</span>' : '<span class="tag aprox">aproximada</span>') + '</td></tr>';
+  }).join('');
+
+  var min = cfg.regras.distanciaMinimaEntrePontos, menor = Infinity, par = '';
+  $('minimoTxt').textContent = min;
+  var html = '<thead><tr><th></th>' + ativos.map(function (p) { return '<th class="num">' + p.nome + '</th>'; }).join('') + '</tr></thead><tbody>';
+  ativos.forEach(function (a, i) {
+    html += '<tr><td><b>' + a.nome + '</b></td>';
+    ativos.forEach(function (b, j) {
+      if (i === j) { html += '<td class="num">—</td>'; return; }
+      var d = Geo.distancia(a, b);
+      if (j > i && d < menor) { menor = d; par = a.nome + ' e ' + b.nome; }
+      html += '<td class="num ' + (d < min ? 'alerta' : '') + '">' + Math.round(d) + '</td>';
+    });
+    html += '</tr>';
+  });
+  $('matriz').innerHTML = html + '</tbody>';
+  $('resumoMatriz').innerHTML = menor >= min
+    ? '<span class="ok">✔ Todos os pares estão a ' + min + ' m ou mais.</span> Menor distância: ' + Math.round(menor) + ' m (' + par + ').'
+    : '<span class="alerta">✖ Há pontos a menos de ' + min + ' m.</span> Menor distância: ' + Math.round(menor) + ' m (' + par + ').';
+
+  $('linksAtuais').innerHTML = '<b>Links do projeto:</b> app – <code>' + prj.linkApp + '</code>; repositório – <code>' + prj.linkRepositorio + '</code>.';
+})();
+</script>
+</body>
+</html>
